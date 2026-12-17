@@ -20,8 +20,9 @@ logger = get_logger("main")
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     settings = get_settings()
-    # Ensure schema exists cleanly in local dev / tests (Alembic runs in prod container)
-    Base.metadata.create_all(bind=engine)
+    # Ensure schema exists cleanly in local dev / tests (Alembic runs in prod / Supabase)
+    if str(engine.url).startswith("sqlite") or settings.app_env.lower() != "production":
+        Base.metadata.create_all(bind=engine)
     if settings.seed_demo_on_startup and settings.app_env.lower() != "production":
         with SessionLocal() as db:
             try:

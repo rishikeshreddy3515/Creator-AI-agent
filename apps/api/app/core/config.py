@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -12,7 +14,18 @@ def _default_jev_rules_path() -> str:
         candidate = parent / "docs" / "jev_rules.yaml"
         if candidate.exists():
             return str(candidate)
+    bundled = here.parent / "jev_rules.yaml"
+    if bundled.exists():
+        return str(bundled)
     return "/app/docs/jev_rules.yaml"
+
+
+def _normalize_database_url(url: str) -> str:
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://") :]
+    return url
 
 
 class Settings(BaseSettings):
@@ -85,6 +98,22 @@ class Settings(BaseSettings):
 
     # Seed demo account automatically in non-strict setups
     seed_demo_on_startup: bool = True
+
+    # Scheduled Vercel Cron / internal trigger secret
+    cron_secret: str = ""
+
+    def model_post_init(self, __context: Any) -> None:
+        if self.database_url == "sqlite+pysqlite:///./data/creator_agent.db":
+            fallback_db = (
+                os.getenv("POSTGRES_URL")
+                or os.getenv("POSTGRES_PRISMA_URL")
+                or os.getenv("SUPABASE_DB_URL")
+            )
+            if fallback_db:
+                self.database_url = fallback_db
+        self.database_url = _normalize_database_url(self.database_url)
+        if os.getenv("VERCEL") and not os.getenv("REDIS_URL") and self.redis_url == "redis://localhost:6379/0":
+            self.redis_url = ""
 
     @property
     def cors_origins_list(self) -> list[str]:

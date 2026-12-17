@@ -338,3 +338,19 @@ def test_production_auth_guard_password_reset_and_collector(client: TestClient, 
         ).status_code
         == 200
     )
+
+    # Cron tick requires matching CRON_SECRET bearer header
+    assert client.post("/api/v1/internal/cron-tick").status_code == 401
+    monkeypatch.setenv("CRON_SECRET", "test-cron-secret-12345")
+    get_settings.cache_clear()
+    try:
+        assert client.post("/api/v1/internal/cron-tick", headers={"Authorization": "Bearer wrong"}).status_code == 401
+        cron_ok = client.post(
+            "/api/v1/internal/cron-tick",
+            headers={"Authorization": "Bearer test-cron-secret-12345"},
+        )
+        assert cron_ok.status_code == 200
+        assert cron_ok.json()["status"] == "ok"
+    finally:
+        monkeypatch.delenv("CRON_SECRET", raising=False)
+        get_settings.cache_clear()

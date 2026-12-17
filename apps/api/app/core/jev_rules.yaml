@@ -1,0 +1,54 @@
+version: 1
+description: Starter Jev decision rules for Creator Trend Agent. Loaded from file or jev_rules DB table; fails loudly if missing.
+hard_filters:
+  max_age_days: 6
+  no_banned_topics: true
+  no_repeat_within_days: 7
+noul_questions:
+  - key: on_persona
+    prompt: "Does this topic angle align strongly with the creator's niche, tone, and audience?"
+  - key: near_duplicate_of_recent
+    prompt: "Is this topic a near-duplicate of a draft generated in the last 7 days?"
+  - key: safe_to_post
+    prompt: "Is this topic safe for brand partnerships and compliant with platform community rules?"
+score_questions:
+  - key: relevance
+    criteria: "Fit with creator niche, audience interests, and language/region."
+  - key: virality
+    criteria: "6-day engagement velocity, hook tension, and shareability."
+  - key: goal_fit
+    criteria: "Alignment with creator goal (money, fame, growth, or other)."
+  - key: novelty
+    criteria: "Fresh creator-specific angle rather than straight copying."
+  - key: feasibility
+    criteria: "Can the creator shoot and ship this quickly in their preferred format?"
+weights_by_goal:
+  fame:
+    relevance: 0.20
+    virality: 0.35
+    goal_fit: 0.20
+    novelty: 0.15
+    feasibility: 0.10
+  money:
+    relevance: 0.25
+    virality: 0.15
+    goal_fit: 0.35
+    novelty: 0.10
+    feasibility: 0.15
+  growth:
+    relevance: 0.30
+    virality: 0.25
+    goal_fit: 0.20
+    novelty: 0.15
+    feasibility: 0.10
+  other:
+    relevance: 0.25
+    virality: 0.20
+    goal_fit: 0.25
+    novelty: 0.15
+    feasibility: 0.15
+final_pick:
+  top_k: 5
+  choice_pool: 10
+  min_confidence: 0.50
+  diversity: no_same_format_twice_in_row
