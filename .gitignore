@@ -1,0 +1,26 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+infra/.env
+apps/api/.env
+apps/web/.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# Node / Frontend
+node_modules/
+apps/web/dist/
+*.tsbuildinfo
+
+# Local SQLite databases & logs
+data/
+apps/api/data/
+*.db
+*.sqlite*
+*.log

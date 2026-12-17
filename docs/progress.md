@@ -1,0 +1,6 @@
+# Build Progress Log
+
+- Phase 0 / Infra: Initialized repository structure (`apps/web`, `apps/api`, `apps/worker`, `packages/shared`, `infra`, `docs`), `jev_rules.yaml`, `manual-steps.md`, and production Docker Compose / Caddy / PostgreSQL+pgvector / backup manifests.
+- Phase 1-3 / Backend Core & Trend Engine: Built SQLAlchemy 2 models, Alembic initial migration, Argon2 + JWT refresh-rotation auth, 7-step persona interview, pluggable YouTube/TikTok/X collectors with strict 6-day freshness filter & quota tracking, 0-token embedding shortlist, budget-logged LLM idea generator, and versioned Jev YAML decision engine (noul checks, 0-10 scoring with no cutoff, Top 5 + Final Pick with diversity & confidence fallback).
+- Phase 4-6 / Deals, Reminders, Reports & Worker: Built brand & deal CRUD with server-side GST/due-date math, creator+brand reminders (7d/1d/due/overdue 3d), payments ledger, monthly/quarterly/yearly revenue insights & CSV export, notifications, SSE `/stream/topics`, Prometheus `/metrics`, and Celery worker/beat schedules.
+- Phase 7 / Web App & Verification: Created `@creator-agent/shared` TypeScript API client and 12-page React Editorial Studio app (Light/Dark theme, all 12 views from `design.md`). Verified all 4 backend integration tests (`pytest`) and production TypeScript + Vite build.

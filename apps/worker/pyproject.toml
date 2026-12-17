@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "creator-agent-worker"
+version = "0.1.0"
+description = "Celery background worker & beat schedules for Creator Trend Agent"
+requires-python = ">=3.11"
+dependencies = [
+  "celery>=5.4.0",
+  "redis>=5.2.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["worker*"]
